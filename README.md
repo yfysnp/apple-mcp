@@ -88,38 +88,6 @@ Releases ship a pre-built `dist/index.js` so you don't need bun/node toolchain t
 
 ---
 
-### Option C — From npm
-
-Once published to npm (see [Publishing](#publishing-to-npm-maintainer-notes)), you can use `bunx`/`npx` to fetch it on demand:
-
-```json
-{
-  "mcpServers": {
-    "apple-mcp": {
-      "command": "bunx",
-      "args": ["--no-cache", "@yfysnp/apple-mcp@latest"]
-    }
-  }
-}
-```
-
-Or with npm's npx:
-
-```json
-{
-  "mcpServers": {
-    "apple-mcp": {
-      "command": "npx",
-      "args": ["-y", "@yfysnp/apple-mcp@latest"]
-    }
-  }
-}
-```
-
-This pulls the latest version on each Claude Desktop start (no manual update needed). Trade-off: ~1-2s cold start.
-
----
-
 ## 🔐 Permissions
 
 On first use of each tool, macOS will prompt for permission to control the corresponding app. If you accidentally deny, re-grant via:
@@ -186,26 +154,16 @@ The upstream repo appears unmaintained. We track upstream as the `upstream` remo
 
 ---
 
-## 📤 Publishing to npm (maintainer notes)
+## 📤 Cutting a release (maintainer notes)
 
-Tag a release to trigger the GitHub Actions workflow:
+Bump version in `package.json` + `manifest.json`, then tag and push:
 
 ```bash
-# bump version in package.json + manifest.json first
 git tag v1.0.1
 git push origin v1.0.1
 ```
 
-The workflow (`.github/workflows/release.yml`) will:
-1. Build `dist/index.js`
-2. Create a GitHub Release with `apple-mcp-<version>.tar.gz` attached
-3. Optionally publish to npm if `NPM_TOKEN` repository secret is set
-
-Before first npm publish, run locally:
-```bash
-npm login    # use the yfysnp npm account
-npm publish --access public
-```
+The workflow (`.github/workflows/release.yml`) will build `dist/index.js`, smoke-test it, and create a GitHub Release with `apple-mcp-<version>.tar.gz` attached.
 
 ---
 
