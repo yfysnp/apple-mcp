@@ -10,7 +10,6 @@ const testCommands = {
   "reminders": "bun test tests/integration/reminders.test.ts --preload ./tests/setup.ts",
   "calendar": "bun test tests/integration/calendar.test.ts --preload ./tests/setup.ts",
   "maps": "bun test tests/integration/maps.test.ts --preload ./tests/setup.ts",
-  "web-search": "bun test tests/integration/web-search.test.ts --preload ./tests/setup.ts",
   "mcp": "bun test tests/mcp/handlers.test.ts --preload ./tests/setup.ts",
   "all": "bun test tests/**/*.test.ts --preload ./tests/setup.ts"
 };
