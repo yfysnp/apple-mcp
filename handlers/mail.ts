@@ -276,7 +276,7 @@ end tell`;
 					args.cc,
 					args.bcc,
 				);
-				return textResponse(result);
+				return textResponse(result ?? "Email sent.");
 			}
 
 			case "mailboxes": {
