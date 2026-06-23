@@ -1,14 +1,21 @@
 {
-	"name": "apple-mcp",
+	"name": "@yfysnp/apple-mcp",
 	"version": "1.0.0",
 	"module": "index.ts",
 	"type": "module",
-	"description": "Apple MCP tools for contacts, notes, messages, and mail integration",
-	"author": "Dhravya Shah",
+	"description": "MCP server for Apple's native apps (Contacts, Notes, Messages, Mail, Reminders, Calendar, Maps). Fork of dhravya/apple-mcp.",
+	"author": "yfysnp <yangfeiyu@jd.com>",
+	"contributors": [
+		"Dhravya Shah <dhravya@supermemory.com> (original author)"
+	],
 	"license": "MIT",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/yfysnp/apple-mcp.git"
+	},
+	"homepage": "https://github.com/yfysnp/apple-mcp#readme",
+	"bugs": {
+		"url": "https://github.com/yfysnp/apple-mcp/issues"
 	},
 	"keywords": [
 		"mcp",
@@ -17,10 +24,24 @@
 		"notes",
 		"messages",
 		"mail",
+		"reminders",
+		"calendar",
+		"maps",
 		"claude"
+	],
+	"os": [
+		"darwin"
 	],
 	"bin": {
 		"apple-mcp": "./dist/index.js"
+	},
+	"files": [
+		"dist",
+		"LICENSE",
+		"README.md"
+	],
+	"publishConfig": {
+		"access": "public"
 	},
 	"scripts": {
 		"dev": "bun run index.ts",

@@ -3,14 +3,14 @@
 	"name": "apple-mcp",
 	"display_name": "Apple MCP",
 	"version": "1.0.0",
-	"description": "Apple MCP tools for contacts, notes, messages, mail, reminders, calendar, and maps integration",
+	"description": "MCP server for Apple's native apps (Contacts, Notes, Messages, Mail, Reminders, Calendar, Maps). Maintained fork of dhravya/apple-mcp.",
 	"long_description": "Apple MCP gives LLMs access to Apple's native apps including Contacts, Notes, Messages, Mail, Reminders, Calendar, and Maps. This integration allows LLMs to interact with these apps seamlessly, enabling comprehensive automation of daily tasks like managing contacts, creating notes, sending messages, handling emails, setting reminders, managing calendar events, and navigating with Maps.",
 	"author": {
-		"name": "Dhravya Shah",
-		"email": "dhravya@supermemory.com",
-		"url": "https://dhravya.dev"
+		"name": "yfysnp",
+		"email": "yangfeiyu@jd.com",
+		"url": "https://github.com/yfysnp"
 	},
-	"homepage": "https://supermemory.ai",
+	"homepage": "https://github.com/yfysnp/apple-mcp",
 	"keywords": [
 		"apple",
 		"automation",
