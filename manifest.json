@@ -7,7 +7,7 @@
 	"long_description": "Apple MCP gives LLMs access to Apple's native apps including Contacts, Notes, Messages, Mail, Reminders, Calendar, and Maps. This integration allows LLMs to interact with these apps seamlessly, enabling comprehensive automation of daily tasks like managing contacts, creating notes, sending messages, handling emails, setting reminders, managing calendar events, and navigating with Maps.",
 	"author": {
 		"name": "yfysnp",
-		"email": "yangfeiyu@jd.com",
+		"email": "yfysnp@qq.com",
 		"url": "https://github.com/yfysnp"
 	},
 	"homepage": "https://github.com/yfysnp/apple-mcp",

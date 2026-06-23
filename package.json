@@ -4,7 +4,7 @@
 	"module": "index.ts",
 	"type": "module",
 	"description": "MCP server for Apple's native apps (Contacts, Notes, Messages, Mail, Reminders, Calendar, Maps). Fork of dhravya/apple-mcp.",
-	"author": "yfysnp <yangfeiyu@jd.com>",
+	"author": "yfysnp <yfysnp@qq.com>",
 	"contributors": [
 		"Dhravya Shah <dhravya@supermemory.com> (original author)"
 	],
