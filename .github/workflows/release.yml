@@ -34,9 +34,19 @@ jobs:
 
       - name: Verify built bundle starts
         run: |
-          # Smoke test: server should print startup message and exit when stdin closes
-          echo '' | timeout 5 node dist/index.js > /tmp/out.log 2>&1 || true
+          # Smoke test: start the server in background, give it 5s to print
+          # startup banner, then kill it. `timeout` isn't on macOS runners by
+          # default, so do the bash-native equivalent.
+          node dist/index.js > /tmp/out.log 2>&1 &
+          PID=$!
+          sleep 5
+          kill "$PID" 2>/dev/null || true
+          wait "$PID" 2>/dev/null || true
+          echo "--- captured output ---"
+          cat /tmp/out.log
+          echo "--- end output ---"
           grep -q "Starting apple-mcp server" /tmp/out.log
+          grep -q "Server connected successfully" /tmp/out.log
           echo "Smoke test passed"
 
       - name: Package tarball
