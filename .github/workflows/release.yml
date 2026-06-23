@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    name: Build, package, and publish
+    runs-on: macos-latest
+    permissions:
+      contents: write # for creating the GitHub Release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Verify built bundle starts
+        run: |
+          # Smoke test: server should print startup message and exit when stdin closes
+          echo '' | timeout 5 node dist/index.js > /tmp/out.log 2>&1 || true
+          grep -q "Starting apple-mcp server" /tmp/out.log
+          echo "Smoke test passed"
+
+      - name: Package tarball
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          # REF_NAME is the tag (e.g. "v1.0.1"); strip the leading "v".
+          VERSION="${REF_NAME#v}"
+          # Defense in depth: refuse anything not matching a sane semver-ish shape.
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+            echo "Refusing to build for unexpected tag: $REF_NAME" >&2
+            exit 1
+          fi
+          mkdir -p "apple-mcp-${VERSION}"
+          cp -r dist "apple-mcp-${VERSION}/"
+          cp package.json LICENSE README.md "apple-mcp-${VERSION}/"
+          tar -czf "apple-mcp-${VERSION}.tar.gz" "apple-mcp-${VERSION}"
+          ls -la "apple-mcp-${VERSION}.tar.gz"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            apple-mcp-*.tar.gz
+            dist/index.js
+          generate_release_notes: true
+
+      - name: Publish to npm (skipped if NPM_TOKEN secret is not set)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "NPM_TOKEN secret not configured — skipping npm publish."
+            exit 0
+          fi
+          npm publish --access public
