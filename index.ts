@@ -5,8 +5,15 @@ import {
 	CallToolRequestSchema,
 	ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { runAppleScript } from "run-applescript";
 import tools from "./tools";
+import handleContacts from "./handlers/contacts";
+import handleNotes from "./handlers/notes";
+import handleMessages from "./handlers/messages";
+import handleMail from "./handlers/mail";
+import handleReminders from "./handlers/reminders";
+import handleCalendar from "./handlers/calendar";
+import handleMaps from "./handlers/maps";
+import type { LoadModule, ToolResponse } from "./handlers/_shared";
 
 
 // Safe mode implementation - lazy loading of modules
@@ -204,49 +211,27 @@ function initServer() {
 				throw new Error("No arguments provided");
 			}
 
-			switch (name) {
-				case "contacts": {
-					const { default: handleContacts } = await import("./handlers/contacts");
-					return await handleContacts(args, loadModule);
-				}
+			const handlers: Record<
+				string,
+				(args: unknown, loadModule: LoadModule) => Promise<ToolResponse>
+			> = {
+				contacts: handleContacts,
+				notes: handleNotes,
+				messages: handleMessages,
+				mail: handleMail,
+				reminders: handleReminders,
+				calendar: handleCalendar,
+				maps: handleMaps,
+			};
 
-				case "notes": {
-					const { default: handleNotes } = await import("./handlers/notes");
-					return await handleNotes(args, loadModule);
-				}
-
-				case "messages": {
-					const { default: handleMessages } = await import("./handlers/messages");
-					return await handleMessages(args, loadModule);
-				}
-
-				case "mail": {
-					const { default: handleMail } = await import("./handlers/mail");
-					return await handleMail(args, loadModule);
-				}
-
-				case "reminders": {
-					const { default: handleReminders } = await import("./handlers/reminders");
-					return await handleReminders(args, loadModule);
-				}
-
-
-				case "calendar": {
-					const { default: handleCalendar } = await import("./handlers/calendar");
-					return await handleCalendar(args, loadModule);
-				}
-
-				case "maps": {
-					const { default: handleMaps } = await import("./handlers/maps");
-					return await handleMaps(args, loadModule);
-				}
-
-				default:
-					return {
-						content: [{ type: "text", text: `Unknown tool: ${name}` }],
-						isError: true,
-					};
+			const handler = handlers[name];
+			if (!handler) {
+				return {
+					content: [{ type: "text", text: `Unknown tool: ${name}` }],
+					isError: true,
+				};
 			}
+			return await handler(args, loadModule);
 		} catch (error) {
 			return {
 				content: [
