@@ -206,71 +206,8 @@ function initServer() {
 
 			switch (name) {
 				case "contacts": {
-					if (!isContactsArgs(args)) {
-						throw new Error("Invalid arguments for contacts tool");
-					}
-
-					try {
-						const contactsModule = await loadModule("contacts");
-
-						if (args.name) {
-							const numbers = await contactsModule.findNumber(args.name);
-							return {
-								content: [
-									{
-										type: "text",
-										text: numbers.length
-											? `${args.name}: ${numbers.join(", ")}`
-											: `No contact found for "${args.name}". Try a different name or use no name parameter to list all contacts.`,
-									},
-								],
-								isError: false,
-							};
-						} else {
-							const allNumbers = await contactsModule.getAllNumbers();
-							const contactCount = Object.keys(allNumbers).length;
-
-							if (contactCount === 0) {
-								return {
-									content: [
-										{
-											type: "text",
-											text: "No contacts found in the address book. Please make sure you have granted access to Contacts.",
-										},
-									],
-									isError: false,
-								};
-							}
-
-							const formattedContacts = Object.entries(allNumbers)
-								.filter(([_, phones]) => phones.length > 0)
-								.map(([name, phones]) => `${name}: ${phones.join(", ")}`);
-
-							return {
-								content: [
-									{
-										type: "text",
-										text:
-											formattedContacts.length > 0
-												? `Found ${contactCount} contacts:\n\n${formattedContacts.join("\n")}`
-												: "Found contacts but none have phone numbers. Try searching by name to see more details.",
-									},
-								],
-								isError: false,
-							};
-						}
-					} catch (error) {
-						const errorMessage = error instanceof Error ? error.message : String(error);
-						return {
-							content: [
-								{
-									type: "text",
-									text: errorMessage.includes("access") ? errorMessage : `Error accessing contacts: ${errorMessage}`,
-								},
-							],
-							isError: true,
-						};
-					}
+					const { default: handleContacts } = await import("./handlers/contacts");
+					return await handleContacts(args, loadModule);
 				}
 
 				case "notes": {
@@ -1327,14 +1264,6 @@ end tell`;
 }
 
 // Helper functions for argument type checking
-function isContactsArgs(args: unknown): args is { name?: string } {
-	return (
-		typeof args === "object" &&
-		args !== null &&
-		(!("name" in args) || typeof (args as { name: string }).name === "string")
-	);
-}
-
 function isNotesArgs(args: unknown): args is {
 	operation: "search" | "list" | "create";
 	searchText?: string;
